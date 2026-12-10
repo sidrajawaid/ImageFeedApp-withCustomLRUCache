@@ -22,22 +22,20 @@ import com.example.imagefeedapp.ui.feed.FeedScreen
 fun DashboardScreen(
     innerPadding: PaddingValues,
     viewModel: DashboardViewModel = hiltViewModel(),
-    onBack: () -> Unit
+    onImageClick: (ImageDetailModel) -> Unit
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
-    var selectedModel by remember { mutableStateOf<ImageDetailModel?>(null) }
-
     val bitmapState by viewModel.bitmapState.collectAsStateWithLifecycle()
+
+    val clearCounter by viewModel.clearCounter.collectAsStateWithLifecycle()
 
     Box(
         modifier = Modifier
             .padding(innerPadding)
             .fillMaxSize()
     ) {
-        if (selectedModel != null) {
-            DetailScreen(selectedModel!!, onBack = /*{ selectedModel = null }*/onBack)
-        } else {
+
             when (uiState) {
                 is FeedUiState.Loading -> {
                     ShimmerGridPlaceholder()
@@ -46,10 +44,11 @@ fun DashboardScreen(
                 is FeedUiState.Success -> {
                     val images = (uiState as FeedUiState.Success).imageModel
                     FeedScreen(
+                        clearCount=clearCounter,
                         images = images,
                         bitmapState = bitmapState,
-                        onImageVisible = { small -> viewModel.loadBitmap(small) },
-                        onImageClick = { selectedModel = it }
+                        onImageVisible = { model -> viewModel.loadBitmap(model.smallImageUrl,model.sequenceNumber) },
+                        onImageClick = onImageClick
 
                     )
 
@@ -67,7 +66,7 @@ fun DashboardScreen(
                     NoConnectionScreen(onRetry = { viewModel.loadImages() })
                 }
             }
-        }
+
     }
 }
 

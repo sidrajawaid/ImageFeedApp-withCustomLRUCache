@@ -1,9 +1,5 @@
 package com.example.imagefeedapp.ui.detail
 
-import android.R
-import android.graphics.Bitmap
-import android.graphics.BitmapFactory
-import android.graphics.Color
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -22,8 +18,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.imagefeedapp.domain.model.BitmapResult
 import com.example.imagefeedapp.domain.model.ImageModel
@@ -31,13 +25,15 @@ import com.example.imagefeedapp.ui.stats.CacheStatusBadge
 
 @Composable
 fun CardItem(
+    sequenceNumber: Int,
     imageModel: ImageModel,
     bitmapImg: BitmapResult?,
     onVisible: () -> Unit,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    clearCount: Int
 ) {
 
-    LaunchedEffect(imageModel.smallImageUrl) {
+    LaunchedEffect(imageModel.smallImageUrl,clearCount ) {
         onVisible()
     }
 
@@ -58,7 +54,7 @@ fun CardItem(
 
                 Image(
                     bitmap = (bitmapImg.bitmap)!!.asImageBitmap(),
-                    contentDescription = "Photo ${imageModel.id}",
+                    contentDescription = "Photo $sequenceNumber",
                     contentScale = ContentScale.Crop,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -73,12 +69,12 @@ fun CardItem(
                 )
             }
             Text(
-                text = "Photo# ${imageModel.id}",
+                text = "Photo#$sequenceNumber",
                 style = MaterialTheme.typography.labelLarge,
                 modifier = Modifier.padding(start = 16.dp)
             )
             Text(
-                text = "${imageModel.width} * ${imageModel.height}",
+                text = "${imageModel.width} x ${imageModel.height}",
                 style = MaterialTheme.typography.labelMedium,
                 modifier = Modifier.padding(start = 16.dp)
             )
@@ -89,34 +85,4 @@ fun CardItem(
     }
 }
 
-@Composable
-@Preview
-fun PreviewCardItem() {
-    val sampleImages =
-        ImageModel(
-            smallImageUrl = "https://example.com/1.jpg",
-            id = "1",
-            width = 200,
-            height = 200,
-            regularImageUrl = ""
-        )
 
-    val sampleBitmapState: Bitmap =
-        BitmapFactory.decodeResource(
-            LocalContext.current.resources,
-            R.drawable.ic_menu_report_image
-        )
-    val item = BitmapResult(sampleBitmapState, true)
-    CardItem(
-        imageModel = sampleImages,
-        bitmapImg = item,{},{}
-    )
-
-
-}
-
-private fun createSampleBitmap(): Bitmap {
-    return Bitmap.createBitmap(100, 100, Bitmap.Config.ARGB_8888).apply {
-        eraseColor(Color.LTGRAY)
-    }
-}

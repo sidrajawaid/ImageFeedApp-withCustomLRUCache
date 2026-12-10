@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
-import androidx.compose.foundation.lazy.staggeredgrid.items
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -21,9 +20,10 @@ import com.example.imagefeedapp.ui.detail.CardItem
 
 
 @Composable
-fun FeedScreen(
-    images: List<ImageModel>, bitmapState: Map<String, BitmapResult?>,
-    onImageVisible: (String) -> Unit,
+fun FeedScreen(clearCount:Int,
+    images: List<ImageModel>,
+    bitmapState: Map<String, BitmapResult?>,
+    onImageVisible: (ImageModel) -> Unit,
     onImageClick: (ImageDetailModel) -> Unit
 ) {
 
@@ -40,12 +40,14 @@ fun FeedScreen(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalItemSpacing = 8.dp
         ) {
-            items(images) { item ->
-                CardItem(
+            items(images.size) { index ->
+                val item = images[index]
+                CardItem(clearCount=clearCount,
+                    sequenceNumber = item.sequenceNumber,
                     imageModel = item,
                     bitmapImg = bitmapState[item.smallImageUrl],
                     onVisible = {
-                        onImageVisible(item.smallImageUrl)
+                        onImageVisible(item)
                     },
                     onClick = {
                         val result = bitmapState[item.smallImageUrl]
@@ -64,6 +66,7 @@ fun FeedScreen(
 fun FeedScreenPreview() {
     val sampleImages = listOf(
         ImageModel(
+            sequenceNumber = 0,
             smallImageUrl = "https://example.com/1.jpg",
             id = "1",
             width = 200,
@@ -71,14 +74,18 @@ fun FeedScreenPreview() {
             regularImageUrl = ""
         ),
         ImageModel(
+            sequenceNumber = 1,
             smallImageUrl = "https://example.com/2.jpg",
             id = "1",
             width = 200,
             height = 200,
             regularImageUrl = ""
         ),
-        ImageModel(smallImageUrl = "https://example.com/3.jpg", id = "1", width = 200, height = 200,
-            regularImageUrl = "")
+        ImageModel(
+            sequenceNumber = 2,
+            smallImageUrl = "https://example.com/3.jpg", id = "1", width = 200, height = 200,
+            regularImageUrl = ""
+        )
     )
 
     val sampleBitmapState = remember {
@@ -93,7 +100,7 @@ fun FeedScreenPreview() {
         )
     }
 
-    FeedScreen(
+    FeedScreen(1,
         images = sampleImages,
         bitmapState = sampleBitmapState,
         onImageVisible = {},

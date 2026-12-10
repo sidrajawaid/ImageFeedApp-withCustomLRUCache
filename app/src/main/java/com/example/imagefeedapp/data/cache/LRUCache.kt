@@ -1,63 +1,89 @@
 package com.example.imagefeedapp.data.cache
 
 import android.graphics.Bitmap
-import android.util.Log
 import com.example.imagefeedapp.domain.model.CacheStats
 import com.example.imagefeedapp.domain.model.EvictionRecord
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 
 
-class LRUCache(val cacheSize:Int) {
+class LRUCache(val cacheSize: Int) {
 
-   private var map: LinkedHashMap<String, Bitmap> = LinkedHashMap(0,0.75f,true)
+    companion object {
+        private const val MAX_EVICTION_HISTORY=10
+    }
+
+    private val map: LinkedHashMap<String, CacheEntry> = LinkedHashMap(0, 0.75f, true)
+
     private var currentSize = 0
     private var hitUrls = 0
-    private var missUrls = 0;
+    private var missUrls = 0
     private var deletedUrls = 0
 
+    private val _cacheCleared = MutableStateFlow<Int>(0)
+    val cacheCleared: StateFlow<Int> = _cacheCleared.asStateFlow()
+
+
     private val evictionHistory = ArrayDeque<EvictionRecord>(10)
+
     @Synchronized
-    fun addUrlEntry(url: String, bitmap: Bitmap) {
+    fun addUrlEntry(url: String, bitmap: Bitmap, sequenceNumber: Int) {
 
         if (bitmap.byteCount > cacheSize)
             return
+        val existing = map.remove(url)
+        if (existing != null) {
+            currentSize -= existing.bitmap.byteCount   // or existing.byteCount before the holder class
+        }
 
         while (currentSize + bitmap.byteCount > cacheSize) {
+
             deleteUrlEntry()
         }
-        map[url] = bitmap
+        map[url] = CacheEntry(bitmap, sequenceNumber)
         currentSize += bitmap.byteCount
+
     }
 
     @Synchronized
     fun getBitmap(url: String): Bitmap? {
-        val bitmap=map[url]
-        if (bitmap != null) {
+        val entry = map[url]
+        if (entry != null) {
             hitUrls++    // cache hit
         } else {
             missUrls++   // cache miss
         }
-        return bitmap
+        return entry?.bitmap
     }
-    @Synchronized
-    fun deleteUrlEntry() {
+
+    private fun deleteUrlEntry() {
+
         val firstEntry = map.entries.iterator().next()
-        Log.d("LRUCache", "Evicting: ${firstEntry.key}")
-        map.remove(firstEntry.key)
-        currentSize -= firstEntry.value.byteCount
+        currentSize -= firstEntry.value.bitmap.byteCount
         deletedUrls++
-        if (evictionHistory.size >= 10) evictionHistory.removeFirst()
+        if (evictionHistory.size >= MAX_EVICTION_HISTORY)
+            evictionHistory.removeFirst()
         evictionHistory.addLast(
             EvictionRecord(
                 url = firstEntry.key,
-                sizeBytes = firstEntry.value.byteCount
+                sequenceNumber = firstEntry.value.sequenceNumber,
+                sizeBytes = firstEntry.value.bitmap.byteCount
             )
         )
+        map.remove(firstEntry.key)
+
     }
 
     @Synchronized
     fun clear() {
         map.clear()
+        hitUrls = 0
+        missUrls = 0
+        deletedUrls = 0
+        evictionHistory.clear()
         currentSize = 0
+        _cacheCleared.value += 1
     }
 
 
@@ -73,8 +99,13 @@ class LRUCache(val cacheSize:Int) {
             missCount = missUrls,
             evictionCount = deletedUrls,
             hitRate = hitRate,
-            recentEvictions=evictionHistory
+            recentEvictions = evictionHistory.toList()
         )
 
     }
+
+    private class CacheEntry(
+        val bitmap: Bitmap,
+        val sequenceNumber: Int
+    )
 }

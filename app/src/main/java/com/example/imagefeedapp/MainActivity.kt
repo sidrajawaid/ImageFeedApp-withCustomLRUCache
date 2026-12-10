@@ -39,7 +39,7 @@ class MainActivity : ComponentActivity() {
                     topBar = {
                         when {
                             selectedModel != null -> ToolBarItem(
-                                title = "Photo #${selectedModel!!.imageModel.id}",
+                                title = "Photo #${selectedModel!!.imageModel.sequenceNumber}",
                                 showBack = true,
                                 onBackClick = { selectedModel = null },
                                 showStats = false,
@@ -67,8 +67,8 @@ class MainActivity : ComponentActivity() {
                         selectedModel != null -> DetailScreen(
                             detailModel = selectedModel!!
                         )
-                        showStats -> CacheStatsRoute()
-                        else -> DashboardScreen(innerPadding)
+                        showStats -> CacheStatsRoute(innerPadding)
+                        else -> DashboardScreen(innerPadding,onImageClick = { selectedModel = it } )
                     }
                 }
             }
