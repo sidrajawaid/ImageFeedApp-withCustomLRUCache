@@ -13,8 +13,6 @@ import java.math.RoundingMode
 
 
 class LRUCacheTest {
-
-    private lateinit var mockBitmap7: Bitmap
     private lateinit var mockBitmap6: Bitmap
     private lateinit var mockBitmap5: Bitmap
     private lateinit var mockBitmap4: Bitmap
@@ -266,15 +264,16 @@ class LRUCacheTest {
         cache!!.addUrlEntry("url/2", extraBitmap2, 2)
 
         val extraBitmap3 = mock(Bitmap::class.java)
-        whenever(extraBitmap2.byteCount).thenReturn(1500)
+        whenever(extraBitmap3.byteCount).thenReturn(1500)
         cache!!.addUrlEntry("url/3", extraBitmap3, 3)
 
         val replacement = mock(Bitmap::class.java)
         whenever(replacement.byteCount).thenReturn(1200)
-        cache!!.addUrlEntry("url/1", extraBitmap1, 3)
+        cache!!.addUrlEntry("url/1", replacement, 1)
 
-        assertEquals(2700, cache!!.getCacheStats().currentCacheSize)
-        assertEquals(1, cache!!.getCacheStats().evictionCount)
+        assertNull(cache!!.getBitmap("url/2"))
+        assertNotNull(cache!!.getBitmap("url/1"))
+        assertEquals("url/2", cache!!.getCacheStats().recentEvictions.first().url)
     }
 
     @Test
@@ -291,8 +290,10 @@ class LRUCacheTest {
         whenever(extraBitmap3.byteCount).thenReturn(1500)
         cache!!.addUrlEntry("url/3", extraBitmap3, 3)
 
-        whenever(extraBitmap3.byteCount).thenReturn(500)
-        cache!!.addUrlEntry("url/3", extraBitmap3, 4)
+
+        val replacement = mock(Bitmap::class.java)
+        whenever(replacement.byteCount).thenReturn(500)
+        cache!!.addUrlEntry("url/3", replacement, 4)
 
         assertEquals(2000, cache!!.getCacheStats().currentCacheSize)
         assertEquals(0, cache!!.getCacheStats().evictionCount)
@@ -306,7 +307,7 @@ class LRUCacheTest {
 
         val extraBitmap2 = mock(Bitmap::class.java)
         whenever(extraBitmap2.byteCount).thenReturn(3000)
-        cache!!.addUrlEntry("url/2", extraBitmap1, 99)
+        cache!!.addUrlEntry("url/2", extraBitmap2, 99)
 
         assertEquals(11, cache!!.getCacheStats().recentEvictions.first().sequenceNumber)
 
@@ -315,68 +316,49 @@ class LRUCacheTest {
     @Test
     fun testHistoryCap() {
         cache = LRUCache(1000)
-
-        val extraBitmap1 = mock(Bitmap::class.java)
-        val extraBitmap2 = mock(Bitmap::class.java)
-        val extraBitmap3 = mock(Bitmap::class.java)
-        val extraBitmap4 = mock(Bitmap::class.java)
-        val extraBitmap5 = mock(Bitmap::class.java)
-        val extraBitmap6 = mock(Bitmap::class.java)
-        val extraBitmap7 = mock(Bitmap::class.java)
-        val extraBitmap8 = mock(Bitmap::class.java)
-        val extraBitmap9 = mock(Bitmap::class.java)
-        val extraBitmap10 = mock(Bitmap::class.java)
-        val extraBitmap11 = mock(Bitmap::class.java)
-        val extraBitmap12 = mock(Bitmap::class.java)
-        val extraBitmap13 = mock(Bitmap::class.java)
-        val extraBitmap14 = mock(Bitmap::class.java)
-        val extraBitmap15 = mock(Bitmap::class.java)
-
-        whenever(extraBitmap1.byteCount).thenReturn(500)
-        whenever(extraBitmap2.byteCount).thenReturn(500)
-        whenever(extraBitmap3.byteCount).thenReturn(500)
-        whenever(extraBitmap4.byteCount).thenReturn(500)
-        whenever(extraBitmap5.byteCount).thenReturn(500)
-        whenever(extraBitmap6.byteCount).thenReturn(500)
-        whenever(extraBitmap7.byteCount).thenReturn(500)
-        whenever(extraBitmap8.byteCount).thenReturn(500)
-        whenever(extraBitmap9.byteCount).thenReturn(500)
-        whenever(extraBitmap10.byteCount).thenReturn(500)
-        whenever(extraBitmap11.byteCount).thenReturn(500)
-        whenever(extraBitmap12.byteCount).thenReturn(500)
-        whenever(extraBitmap13.byteCount).thenReturn(500)
-        whenever(extraBitmap14.byteCount).thenReturn(500)
-        whenever(extraBitmap15.byteCount).thenReturn(500)
-
-        cache!!.addUrlEntry("url/1", extraBitmap1, 1)
-        cache!!.addUrlEntry("url/2", extraBitmap2, 2)
-        cache!!.addUrlEntry("url/3", extraBitmap3, 3)
-        cache!!.addUrlEntry("url/4", extraBitmap4, 4)
-        cache!!.addUrlEntry("url/5", extraBitmap5, 5)
-        cache!!.addUrlEntry("url/6", extraBitmap6, 6)
-        cache!!.addUrlEntry("url/7", extraBitmap7, 7)
-        cache!!.addUrlEntry("url/8", extraBitmap8, 8)
-        cache!!.addUrlEntry("url/9", extraBitmap9, 9)
-        cache!!.addUrlEntry("url/10", extraBitmap10, 10)
-        cache!!.addUrlEntry("url/11", extraBitmap11, 11)
-        cache!!.addUrlEntry("url/12", extraBitmap12, 12)
-        cache!!.addUrlEntry("url/13", extraBitmap13, 13)
-        cache!!.addUrlEntry("url/14", extraBitmap14, 14)
-        cache!!.addUrlEntry("url/15", extraBitmap15, 15)
-
-        assertEquals(13, cache!!.getCacheStats().evictionCount)
-        assertEquals(10, cache!!.getCacheStats().recentEvictions.size)
-    }
-        @Test
-        fun testClear() {
-            cache!!.clear()
-            cache!!.clear()
-
-            assertEquals(2, cache!!.cacheCleared.value)
-            assertEquals(0, cache!!.getCacheStats().evictionCount)
-            assertEquals(0, cache!!.getCacheStats().recentEvictions.size)
-
+        val extraBitmap = mock(Bitmap::class.java)
+        whenever(extraBitmap.byteCount).thenReturn(500)
+        for(i in 1..15) {
+            cache!!.addUrlEntry("url/$i", extraBitmap, i)
         }
+
+        val history = cache!!.getCacheStats().recentEvictions
+        assertEquals(4, history.first().sequenceNumber)
+        assertEquals(13, history.last().sequenceNumber)
+    }
+
+    @Test
+    fun testClear() {
+        val extraBitmap1 = mock(Bitmap::class.java)
+        whenever(extraBitmap1.byteCount).thenReturn(1000)
+        cache!!.addUrlEntry("url/1", extraBitmap1, 1)
+
+        val extraBitmap2 = mock(Bitmap::class.java)
+        whenever(extraBitmap2.byteCount).thenReturn(500)
+        cache!!.addUrlEntry("url/2", extraBitmap2, 2)
+
+        val extraBitmap3 = mock(Bitmap::class.java)
+        whenever(extraBitmap3.byteCount).thenReturn(1500)
+        cache!!.addUrlEntry("url/3", extraBitmap3, 3)
+
+        cache!!.getBitmap("url/1")
+        cache!!.getBitmap("url/99")
+
+        val extraBitmap4 = mock(Bitmap::class.java)
+        whenever(extraBitmap4.byteCount).thenReturn(500)
+        cache!!.addUrlEntry("url/4", extraBitmap4, 4)
+
+        cache!!.clear()
+        cache!!.clear()
+
+        val after = cache!!.getCacheStats()
+        assertEquals(0, after.hitCount)
+        assertEquals(0, after.missCount)
+        assertEquals(0, after.evictionCount)
+        assertEquals(2, cache!!.cacheCleared.value)
+        assertEquals(0, cache!!.getCacheStats().recentEvictions.size)
+
+    }
 
 
 }

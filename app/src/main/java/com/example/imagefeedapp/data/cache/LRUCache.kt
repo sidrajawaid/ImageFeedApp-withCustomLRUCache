@@ -1,23 +1,24 @@
 package com.example.imagefeedapp.data.cache
 
 import android.graphics.Bitmap
-import com.example.imagefeedapp.domain.model.BitmapResult
 import com.example.imagefeedapp.domain.model.CacheStats
 import com.example.imagefeedapp.domain.model.EvictionRecord
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import okhttp3.Cache
 
 
 class LRUCache(val cacheSize: Int) {
 
-    private val MAX_EVICTION_HISTORY=10
-    private var map: LinkedHashMap<String, CacheEntry> = LinkedHashMap(0, 0.75f, true)
+    companion object {
+        private const val MAX_EVICTION_HISTORY=10
+    }
+
+    private val map: LinkedHashMap<String, CacheEntry> = LinkedHashMap(0, 0.75f, true)
 
     private var currentSize = 0
     private var hitUrls = 0
-    private var missUrls = 0;
+    private var missUrls = 0
     private var deletedUrls = 0
 
     private val _cacheCleared = MutableStateFlow<Int>(0)
@@ -31,7 +32,7 @@ class LRUCache(val cacheSize: Int) {
 
         if (bitmap.byteCount > cacheSize)
             return
-        val existing = map[url]
+        val existing = map.remove(url)
         if (existing != null) {
             currentSize -= existing.bitmap.byteCount   // or existing.byteCount before the holder class
         }
@@ -56,7 +57,6 @@ class LRUCache(val cacheSize: Int) {
         return entry?.bitmap
     }
 
-    @Synchronized
     private fun deleteUrlEntry() {
 
         val firstEntry = map.entries.iterator().next()

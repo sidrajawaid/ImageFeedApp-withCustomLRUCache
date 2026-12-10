@@ -100,6 +100,7 @@ dependencies {
     // staggered grid
     implementation(libs.androidx.compose.foundation)
 
+    testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.mockito.core)
     testImplementation(libs.mockito.kotlin)
     debugImplementation(libs.leakcanary.android)
