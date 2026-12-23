@@ -19,7 +19,7 @@ class ImageRepositoryImpl @Inject constructor(
 
         if (!isConnected) {
             emit(FeedUiState.NoConnection)
-            return@flow  // stop here, no point continuing
+           return@flow  // stop here, no point continuing
         }
         emit(FeedUiState.Loading)
 
