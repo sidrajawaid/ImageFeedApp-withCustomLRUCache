@@ -4,16 +4,11 @@ import android.graphics.Bitmap
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -23,8 +18,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -39,7 +32,7 @@ import com.example.imagefeedapp.ui.stats.CacheStatusBadge
 @Composable
 fun DetailScreen(detailModel: ImageDetailModel, onBack:()->Unit) {
 
-    //  val usedMB = cacheStats.currentCacheSize / (1024f * 1024f)
+
     val cac = (detailModel.bitmapResult.bitmap!!.byteCount) / 1024
     Column(
         verticalArrangement = Arrangement.Top,
@@ -68,8 +61,6 @@ fun DetailScreen(detailModel: ImageDetailModel, onBack:()->Unit) {
                 fontSize = 11.sp, fontWeight = FontWeight.Bold
             )
         }
-        /*val maxMemory = Runtime.getRuntime().maxMemory()
-        val cacheSize = (maxMemory / 8).toInt()/ (1024f * 1024f)*/
 
         Column(modifier = Modifier.padding(all = 4.dp).background(color = MaterialTheme.colorScheme.background) ) {
             ImageDetail(

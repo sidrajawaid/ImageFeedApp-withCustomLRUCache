@@ -2,11 +2,9 @@ package com.example.imagefeedapp.data.loader
 
 import android.graphics.BitmapFactory
 import android.os.SystemClock
-import android.util.Log.e
 import android.util.Log.w
 import com.example.imagefeedapp.data.cache.LRUCache
 import com.example.imagefeedapp.domain.model.BitmapResult
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
