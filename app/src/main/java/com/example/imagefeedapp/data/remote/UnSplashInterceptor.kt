@@ -6,10 +6,16 @@ import okhttp3.Response
 
 class UnsplashAuthInterceptor : Interceptor {
     override fun intercept(chain: Interceptor.Chain): Response {
-        val originalRequest = chain.request()
-        val newRequest= originalRequest.newBuilder()
-        val requestBuilder=   newRequest.addHeader("Authorization","Client-ID ${BuildConfig.UNSPLASH_ACCESS_KEY}")
+        val original = chain.request()
+
+        if (original.url.host != "api.unsplash.com") {
+            return chain.proceed(original)
+        }
+
+        val request = original.newBuilder()
+            .header("Authorization", "Client-ID ${BuildConfig.UNSPLASH_ACCESS_KEY}")
             .build()
-     return   chain.proceed(requestBuilder)
+
+        return chain.proceed(request)
     }
 }

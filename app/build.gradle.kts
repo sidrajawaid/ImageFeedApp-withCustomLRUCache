@@ -22,6 +22,12 @@ kotlin {
     jvmToolchain(17)
 }
 
+val unsplashKey: String = localProps.getProperty("UNSPLASH_ACCESS_KEY")
+    ?.takeIf { it.isNotBlank() }
+    ?: throw GradleException(
+        "UNSPLASH_ACCESS_KEY is missing. Add UNSPLASH_ACCESS_KEY=your_key to local.properties."
+    )
+
 android {
     namespace = "com.example.imagefeedapp"
     compileSdk = 37
@@ -44,7 +50,7 @@ android {
         buildConfigField(
             type = "String",
             name = "UNSPLASH_ACCESS_KEY",
-            value = "\"${localProps.getProperty("UNSPLASH_ACCESS_KEY")}\""
+            value = "\"$unsplashKey\""
         )
     }
 

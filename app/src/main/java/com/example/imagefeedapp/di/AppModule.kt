@@ -1,6 +1,7 @@
 package com.example.imagefeedapp.di
 
 import android.content.Context
+import com.example.imagefeedapp.BuildConfig
 import com.example.imagefeedapp.data.cache.LRUCache
 import com.example.imagefeedapp.data.loader.BitmapLoader
 import com.example.imagefeedapp.data.remote.PicsumApiService
@@ -12,7 +13,6 @@ import com.example.imagefeedapp.domain.repository.ImageRepository
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
-import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
@@ -35,21 +35,19 @@ object AppModule {
 
     @Provides
     @Singleton
-    fun provideNetworkMonitor(
-        @ApplicationContext context: Context
-    ): NetworkMonitor {
-        return NetworkMonitor(context)
-    }
-
-    @Provides
-    @Singleton
     fun provideOkHttpClient(): OkHttpClient {
-        return OkHttpClient.Builder()
+        val builder = OkHttpClient.Builder()
             .addInterceptor(UnsplashAuthInterceptor())
-            .addInterceptor(HttpLoggingInterceptor().apply {
-                level = HttpLoggingInterceptor.Level.BODY
-            })
-            .build()
+
+        if (BuildConfig.DEBUG) {
+            val logging = HttpLoggingInterceptor().apply {
+                level = HttpLoggingInterceptor.Level.BASIC
+                redactHeader("Authorization")
+            }
+            builder.addInterceptor(logging)
+        }
+
+        return builder.build()
     }
 
 
