@@ -22,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -46,7 +47,7 @@ fun NoConnectionScreen(onRetry: () -> Unit) {
                 contentScale = ContentScale.Inside,
                 modifier = Modifier.padding(8.dp)
                     .size(40.dp)
-                    .background(color=Color(ctxt.resources.getColor(android.R.color.holo_blue_bright)),
+                    .background((MaterialTheme.colorScheme.surfaceVariant),
                         shape = RoundedCornerShape(18.dp))
             )
             Text(
@@ -61,7 +62,7 @@ fun NoConnectionScreen(onRetry: () -> Unit) {
                 onClick = onRetry,
                 modifier = Modifier.padding(8.dp),
                 border = BorderStroke(1.dp,
-                    Color(ctxt.resources.getColor(android.R.color.holo_blue_dark))),
+                    MaterialTheme.colorScheme.surfaceVariant),
                 shape = RoundedCornerShape(8.dp)
             )
             {
