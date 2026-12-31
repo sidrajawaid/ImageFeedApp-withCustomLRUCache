@@ -52,14 +52,16 @@ fun CardItem(
         ) {
             if (bitmapImg != null) {
 
-                Image(
-                    bitmap = (bitmapImg.bitmap)!!.asImageBitmap(),
-                    contentDescription = "Photo $sequenceNumber",
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(150.dp)
-                )
+                bitmapImg.bitmap?.let {
+                    Image(
+                        bitmap = (it).asImageBitmap(),
+                        contentDescription = "Photo $sequenceNumber",
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(150.dp)
+                    )
+                }
             } else {
                 Box(
                     modifier = Modifier

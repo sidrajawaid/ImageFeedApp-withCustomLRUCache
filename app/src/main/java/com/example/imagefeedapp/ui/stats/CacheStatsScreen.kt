@@ -53,7 +53,7 @@ fun CacheStatsScreen(
             verticalArrangement = Arrangement.Top,
             horizontalAlignment = Alignment.Start,
             modifier = Modifier
-                .fillMaxWidth()
+                .fillMaxSize()
                 .padding(start = 16.dp, end = 16.dp)
         ) {
 
@@ -121,7 +121,7 @@ fun CacheStatsScreen(
                     Color.Green,
                     cacheStats.hitRate,
                     "Hit rate",
-                    "%.1f%%".format(cacheStats.hitRate)
+                    "%.0f%%".format(cacheStats.hitRate * 100)
                 )
 
                 Text(

@@ -24,7 +24,7 @@ fun DashboardScreen(
 
     val bitmapState by viewModel.bitmapState.collectAsStateWithLifecycle()
 
-    val clearCounter by viewModel.clearCounter.collectAsStateWithLifecycle()
+    val clearCounter by viewModel.clearCount.collectAsStateWithLifecycle()
 
     Box(
         modifier = Modifier

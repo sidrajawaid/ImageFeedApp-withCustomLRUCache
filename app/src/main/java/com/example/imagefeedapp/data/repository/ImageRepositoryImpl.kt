@@ -8,6 +8,8 @@ import com.example.imagefeedapp.domain.model.FeedUiState
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
+import okio.IOException
+import retrofit2.HttpException
 import javax.inject.Inject
 
 class ImageRepositoryImpl @Inject constructor(
@@ -33,8 +35,10 @@ class ImageRepositoryImpl @Inject constructor(
                 .take(50)
 
             emit(FeedUiState.Success(images))
-        } catch (e: Exception) {
-            emit(FeedUiState.Failure("Error Occurred"))
+        } catch (e: IOException) {
+            emit(FeedUiState.Failure("Network error"))
+        } catch (e: HttpException) {
+            emit(FeedUiState.Failure("Server error ${e.code()}"))
         }
     }
 }

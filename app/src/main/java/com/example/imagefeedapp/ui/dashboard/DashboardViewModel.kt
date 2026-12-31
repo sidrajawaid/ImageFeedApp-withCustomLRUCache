@@ -32,7 +32,7 @@ class DashboardViewModel @Inject constructor(
     private val _uiState = MutableStateFlow<FeedUiState>(FeedUiState.Loading)
     val uiState: StateFlow<FeedUiState> = _uiState.asStateFlow()
 
-    var clearCounter= MutableStateFlow<Int>(0)
+    val clearCount: StateFlow<Int> = lruCache.cacheCleared
 
     init {
         viewModelScope.launch {

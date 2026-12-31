@@ -115,7 +115,7 @@ class ImageRepositoryImplTest {
         val states = impl.getImages().toList()
         assertEquals(2, states.size)
         assertEquals(FeedUiState.Loading, states[0])
-        assertEquals(FeedUiState.Failure("Error Occurred"), states[1])
+        assertEquals(FeedUiState.Failure("Network error"), states[1])
         verify(unSplashApiService, never()).getImageInformation(page = 2, perPage = 20)
         verify(unSplashApiService, never()).getImageInformation(page = 3, perPage = 20)
     }
@@ -132,7 +132,7 @@ class ImageRepositoryImplTest {
         val states = impl.getImages().toList()
         assertEquals(2, states.size)
         assertEquals(FeedUiState.Loading, states[0])
-        assertEquals(FeedUiState.Failure("Error Occurred"), states[1])
+        assertEquals(FeedUiState.Failure("Network error"), states[1])
     }
 
     @Test

@@ -2,6 +2,7 @@ package com.example.imagefeedapp.data.loader
 
 import android.graphics.BitmapFactory
 import android.os.SystemClock
+import android.util.Log
 import android.util.Log.w
 import com.example.imagefeedapp.data.cache.LRUCache
 import com.example.imagefeedapp.domain.model.BitmapResult
@@ -9,7 +10,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import okhttp3.Request
-import okio.IOException
+import java.io.IOException
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -19,6 +20,9 @@ class BitmapLoader @Inject constructor(
     private val okHttpClient: OkHttpClient,
     private val lruImageCache: LRUCache
 ) {
+    companion object {
+        private const val TAG = "BitmapLoader"
+    }
     suspend fun loadBitmap(url: String, sequenceNumber: Int): BitmapResult? {
 
         val cached = lruImageCache.getBitmap(url)
@@ -31,6 +35,11 @@ class BitmapLoader @Inject constructor(
                 val request = Request.Builder().url(url).build()
                 try {
                     val response = okHttpClient.newCall(request).execute()
+                    if (!response.isSuccessful) {
+                        Log.w(TAG, "Image load failed: HTTP ${response.code} for $url")
+                        response.close()
+                        return@withContext null
+                    }
                     response.body.use { body ->
                         val bitmap = BitmapFactory.decodeStream(body.byteStream())
                         if (bitmap != null) {
@@ -42,7 +51,7 @@ class BitmapLoader @Inject constructor(
                         }
                     }
                 } catch (e: IOException) {
-                    w("BitmapLoader", "${e.message} ")
+                    w(TAG, "Image load error for \$url", e)
                     null
                 }
             }

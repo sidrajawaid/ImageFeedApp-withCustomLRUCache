@@ -33,7 +33,7 @@ import com.example.imagefeedapp.ui.stats.CacheStatusBadge
 fun DetailScreen(detailModel: ImageDetailModel) {
 
 
-    val cac = (detailModel.bitmapResult.bitmap!!.byteCount) / 1024
+    val cac = detailModel.bitmapResult.bitmap?.let { (it.byteCount) / 1024 }
     Column(
         verticalArrangement = Arrangement.Top,
         horizontalAlignment = Alignment.Start,
@@ -41,13 +41,15 @@ fun DetailScreen(detailModel: ImageDetailModel) {
             .fillMaxWidth()
             .background(MaterialTheme.colorScheme.background)
     ) {
-        Image(
-            bitmap = detailModel.bitmapResult.bitmap.asImageBitmap(),
-            contentScale = ContentScale.FillWidth,
-            contentDescription = "detail of image", modifier = Modifier
-                .fillMaxWidth()
-                .height(300.dp)
-        )
+        detailModel.bitmapResult.bitmap?.let {
+            Image(
+                bitmap = it.asImageBitmap(),
+                contentScale = ContentScale.FillWidth,
+                contentDescription = "detail of image", modifier = Modifier
+                    .fillMaxWidth()
+                    .height(300.dp)
+            )
+        }
         Row(
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
             verticalAlignment = (Alignment.CenterVertically),
@@ -65,12 +67,12 @@ fun DetailScreen(detailModel: ImageDetailModel) {
         Column(modifier = Modifier.padding(all = 4.dp).background(color = MaterialTheme.colorScheme.background) ) {
             ImageDetail(
                 (R.drawable.image_id), "ImageID",
-                "unsplash/${detailModel.imageModel.sequenceNumber}"
+                "Photo# ${detailModel.imageModel.sequenceNumber}"
             )
             ImageDetail(
                 (R.drawable.dimension),
                 "Dimensions",
-                "${detailModel.imageModel.height} x ${detailModel.imageModel.width} px"
+                "${detailModel.imageModel.width} x ${detailModel.imageModel.height} px"
             )
 
             ImageDetail(
